@@ -29,6 +29,12 @@ Run it:
 - Found and fixed: Windows 11 Notepad drops keys sent within a few milliseconds of each other. Playback now waits at least `MIN_GAP` (15 ms) between events, and the tests type at about 40 ms per key, like a person.
 - `test_background.py` passed 3 times in a row. Don't run `test_hotkeys.py` while the background copy is running, because both would react to F8.
 
+## On GitHub (done, 2026-12-01)
+- Public repo: https://github.com/mooose101123/show-me-once (MIT licence).
+- Commits use GitHub's private no-reply email, set in this repo's git config only.
+- `.gitignore` keeps `recordings/`, `smo.log` and `.venv/` out of git.
+- Still to do for the CV: a demo GIF at the top of the README.
+
 Known limits (step 2 fixes these): clicks are raw screen positions, so they break if a window moves.
 Mouse movement between clicks isn't recorded.
 
