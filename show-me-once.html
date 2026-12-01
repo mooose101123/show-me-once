@@ -1,0 +1,380 @@
+<title>Show Me Once</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a single readable column; the hero pairs the pitch with a live "recording → script" console, sections below alternate prose and small diagrams. */
+:root {
+  --bg: #eef2f4;
+  --surface: #ffffff;
+  --ink: #14232c;
+  --muted: #55666f;
+  --line: #d3dce1;
+  --accent: #0a6c87;
+  --accent-soft: #d8ebf1;
+  --rec: #d23a3a;
+  --ok: #1f7a4d;
+  --console-bg: #14232c;
+  --console-fg: #dce8ec;
+  --console-dim: #8aa0a9;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1a20; --surface: #16242c; --ink: #e3ecef; --muted: #98abb3; --line: #2a3d46;
+    --accent: #5cc0dc; --accent-soft: #173a46; --rec: #ff6b6b; --ok: #5fd39a;
+    --console-bg: #08131a; --console-fg: #dce8ec; --console-dim: #7f97a1;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1a20; --surface: #16242c; --ink: #e3ecef; --muted: #98abb3; --line: #2a3d46;
+  --accent: #5cc0dc; --accent-soft: #173a46; --rec: #ff6b6b; --ok: #5fd39a;
+  --console-bg: #08131a; --console-fg: #dce8ec; --console-dim: #7f97a1;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 400 1rem/1.6 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1080px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.1; }
+h2 { font-size: clamp(1.6rem, 3.2vw, 2.2rem); font-weight: 700; }
+h3 { font-size: 1.15rem; font-weight: 700; }
+p { margin: 0; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.eyebrow { font: 500 .75rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.lede { color: var(--muted); font-size: 1.1rem; max-width: 62ch; }
+
+/* Hero */
+.hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; padding-block: 56px 64px; }
+.hero > * { min-width: 0; }
+.brand { display: flex; align-items: center; gap: 10px; font: 500 .85rem/1 var(--mono); color: var(--muted); margin-bottom: 28px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; background: var(--rec); box-shadow: 0 0 0 4px color-mix(in srgb, var(--rec) 22%, transparent); }
+h1 { font-size: clamp(2.6rem, 6.4vw, 4.6rem); font-weight: 800; letter-spacing: -.02em; }
+h1 em { font-style: normal; color: var(--accent); }
+.hero .lede { margin-top: 20px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+.chip { font: 500 .8rem/1 var(--mono); padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); }
+
+/* Console */
+.console { background: var(--console-bg); color: var(--console-fg); border-radius: 14px; overflow: hidden; font-family: var(--mono); font-size: .84rem; box-shadow: 0 20px 50px -24px rgba(10,30,40,.5); }
+.console-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.rec-label { display: flex; align-items: center; gap: 8px; color: var(--console-dim); }
+.rec-label .dot { width: 9px; height: 9px; box-shadow: none; }
+.console.playing .rec-label .dot { background: var(--ok); }
+.replay { font: 600 .78rem/1 var(--mono); color: var(--console-bg); background: var(--console-fg); border: 0; border-radius: 6px; padding: 8px 12px; cursor: pointer; }
+.replay:hover { background: #fff; }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--console-dim); }
+.tabs div { padding: 10px 16px; }
+.tabs div + div { border-left: 1px solid rgba(255,255,255,.08); }
+.panes { display: grid; grid-template-columns: 1fr 1fr; }
+.panes > ol { list-style: none; margin: 0; padding: 4px 0 14px; min-width: 0; }
+.panes > ol + ol { border-left: 1px solid rgba(255,255,255,.08); }
+.panes li { padding: 7px 16px; line-height: 1.45; border-left: 2px solid transparent; transition: background .25s, border-color .25s; overflow-wrap: anywhere; }
+.panes li .k { color: var(--console-dim); }
+.panes li .v { color: #ffd38a; }
+.panes li.on { background: rgba(92,192,220,.14); border-left-color: #5cc0dc; }
+.panes li.done .tick { color: #5fd39a; }
+.tick { color: transparent; margin-right: 4px; }
+.console-foot { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 16px; border-top: 1px solid rgba(255,255,255,.08); color: var(--console-dim); font-size: .75rem; }
+.console-foot b { color: var(--console-fg); font-weight: 500; }
+
+/* Sections */
+section { padding-block: 56px; border-top: 1px solid var(--line); display: grid; gap: 28px; }
+.head { display: grid; gap: 12px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.grid3 > * { min-width: 0; }
+.trend { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 22px; display: grid; gap: 10px; align-content: start; }
+.trend .repo { font: 500 .8rem/1.3 var(--mono); color: var(--accent); }
+.trend p { color: var(--muted); }
+.trend .uses { font-size: .9rem; color: var(--ink); padding-top: 10px; border-top: 1px dashed var(--line); }
+
+/* Compare */
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.compare > * { min-width: 0; }
+.lane { border-radius: 10px; padding: 22px; display: grid; gap: 14px; align-content: start; border: 1px solid var(--line); background: var(--surface); }
+.lane.win { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.runs { display: flex; flex-wrap: wrap; gap: 6px; }
+.run { width: 26px; height: 26px; border-radius: 5px; display: grid; place-items: center; font: 500 .62rem/1 var(--mono); }
+.run.ai { background: var(--accent); color: var(--surface); }
+.run.local { background: var(--accent-soft); color: var(--accent); }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: .85rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.lane ul { margin: 0; padding-left: 1.1em; color: var(--muted); display: grid; gap: 4px; }
+
+/* Pipeline */
+.pipe { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; counter-reset: s; }
+.pipe li { position: relative; padding: 0 14px 0 0; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.pipe li::before { counter-increment: s; content: counter(s); font: 700 1rem/1 var(--display); width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 2px solid var(--accent); color: var(--accent); position: relative; z-index: 1; }
+.pipe li::after { content: ""; position: absolute; top: 19px; left: 38px; right: 0; height: 2px; background: var(--line); }
+.pipe li:last-child::after { display: none; }
+.pipe li.ai::before { background: var(--accent); color: var(--surface); }
+.pipe p { color: var(--muted); font-size: .92rem; }
+.tag { font: 500 .7rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+
+/* Pricing */
+.price { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 22px; display: grid; gap: 8px; align-content: start; }
+.price .amt { font: 800 2.2rem/1 var(--display); font-variant-numeric: tabular-nums; }
+.price .amt small { font: 400 .9rem var(--body); color: var(--muted); }
+.price p { color: var(--muted); font-size: .92rem; }
+.price.mid { border-color: var(--accent); }
+.note { font-size: .85rem; color: var(--muted); }
+
+/* Risks + roadmap */
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.two > * { min-width: 0; display: grid; gap: 16px; align-content: start; }
+.risks { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.risks li { display: grid; gap: 4px; padding-left: 14px; border-left: 3px solid var(--rec); }
+.risks li span { color: var(--muted); font-size: .94rem; }
+.road { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.road li { display: grid; grid-template-columns: 92px 1fr; gap: 12px; align-items: baseline; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.road li > * { min-width: 0; }
+.road .when { font: 500 .75rem/1.3 var(--mono); color: var(--accent); }
+.road li.now { border-color: var(--accent); }
+.sources { columns: 2; column-gap: 32px; font-size: .9rem; padding-left: 1.1em; margin: 0; }
+.sources li { break-inside: avoid; margin-bottom: 6px; }
+footer { padding-block: 32px 48px; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
+
+@media (max-width: 860px) {
+  .hero { grid-template-columns: 1fr; gap: 32px; padding-block: 36px 44px; }
+  .grid3, .compare, .two { grid-template-columns: 1fr; }
+  .pipe { grid-template-columns: 1fr; gap: 18px; }
+  .pipe li { grid-template-columns: 38px 1fr; column-gap: 14px; padding: 0; }
+  .pipe li::before { grid-row: span 3; }
+  .pipe li::after { top: 38px; bottom: -18px; left: 18px; right: auto; width: 2px; height: auto; }
+  .sources { columns: 1; }
+}
+@media (max-width: 520px) {
+  .panes, .tabs { grid-template-columns: 1fr; }
+  .panes > ol + ol { border-left: 0; border-top: 1px solid rgba(255,255,255,.08); }
+  .tabs div + div { display: none; }
+  .road li { grid-template-columns: 1fr; gap: 4px; }
+}
+@media (prefers-reduced-motion: reduce) { .panes li { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <div class="brand"><span class="dot" aria-hidden="true"></span> Product bet · November 2026</div>
+      <h1>Show me once.<br><em>It does it forever.</em></h1>
+      <p class="lede">A Windows app that watches you do a boring computer task one time, then turns it into a robot that repeats it every day. It runs locally, gives the same result every time, and fixes itself when an app changes.</p>
+      <div class="chips">
+        <span class="chip">Records clicks + typing</span>
+        <span class="chip">Reads the Windows accessibility tree</span>
+        <span class="chip">AI once, not every run</span>
+        <span class="chip">Self-repair</span>
+      </div>
+    </div>
+
+    <div class="console" id="console" aria-label="Example: a recorded task and the script it becomes">
+      <div class="console-bar">
+        <span class="rec-label"><span class="dot"></span><span id="status">Recorded: "Log new invoices"</span></span>
+        <button class="replay" id="replay" type="button">▶ Replay</button>
+      </div>
+      <div class="tabs"><div>What you did</div><div>Script it made</div></div>
+      <div class="panes">
+        <ol id="did">
+          <li><span class="tick">✓</span>Opened Outlook, folder <span class="v">Invoices</span></li>
+          <li><span class="tick">✓</span>Opened newest email</li>
+          <li><span class="tick">✓</span>Copied <span class="v">INV-2041</span> and <span class="v">$1,280.00</span></li>
+          <li><span class="tick">✓</span>Switched to Excel, <span class="v">Ledger.xlsx</span></li>
+          <li><span class="tick">✓</span>Pasted into next empty row</li>
+          <li><span class="tick">✓</span>Saved</li>
+        </ol>
+        <ol id="script">
+          <li><span class="k">open</span> Outlook › Invoices</li>
+          <li><span class="k">for each</span> unread email</li>
+          <li><span class="k">read</span> invoice_no, amount</li>
+          <li><span class="k">focus</span> Excel › Ledger.xlsx</li>
+          <li><span class="k">append row</span> [invoice_no, amount]</li>
+          <li><span class="k">save</span> · mark email read</li>
+        </ol>
+      </div>
+      <div class="console-foot"><span>Runs: <b>weekdays 9:00</b></span><span>AI calls per run: <b>0</b></span></div>
+    </div>
+  </header>
+
+  <section>
+    <div class="head">
+      <span class="eyebrow">The problem</span>
+      <h2>Millions of people do the same 30-minute task every day</h2>
+      <p class="lede">Copying invoice numbers into a spreadsheet, filling in the same supplier form, downloading 40 reports from a portal. Big companies pay for "RPA" (robotic process automation) tools like UiPath, which usually come with enterprise contracts and consultants. Shop owners, bookkeepers and small offices get nothing, so they keep doing it by hand.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="head">
+      <span class="eyebrow">What the best builders are shipping</span>
+      <h2>Three trends on GitHub this month, combined in one product</h2>
+    </div>
+    <div class="grid3">
+      <article class="trend">
+        <span class="repo">vercel-labs/agent-desktop</span>
+        <h3>Agents that drive your computer</h3>
+        <p>Agents read apps through the operating system's accessibility tree, the hidden map of every button and text box that screen readers use.</p>
+        <p class="uses">Show Me Once records <b>which button</b> you clicked, not just where on screen you clicked.</p>
+      </article>
+      <article class="trend">
+        <span class="repo">github/spec-kit</span>
+        <h3>Predictable AI beats clever AI</h3>
+        <p>The month's biggest repo is about pinning agents down with specs. Roundups describe the next frontier as determinism: the same input gives the same result.</p>
+        <p class="uses">Each recording becomes a fixed, readable script that behaves the same way on every run.</p>
+      </article>
+      <article class="trend">
+        <span class="repo">Scrapling</span>
+        <h3>Agents that pull data from the web</h3>
+        <p>Scraping engines that give agents a reliable way to read websites are among the fastest-growing projects.</p>
+        <p class="uses">Web portals count as apps too: download the reports and read the tables.</p>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <div class="head">
+      <span class="eyebrow">The trick</span>
+      <h2>Use AI to understand the task once, then run plain code</h2>
+      <p class="lede">Most "AI uses your computer" products ask a model what to do at every step of every run. That makes each run slow and costly, and the result can change from one day to the next. Show Me Once only calls the AI when it learns a task, or when something breaks.</p>
+    </div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>Run that calls AI</span><span><i style="background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)"></i>Run that's plain local code</span></div>
+    <div class="compare">
+      <div class="lane">
+        <h3>Typical AI agent · 20 runs</h3>
+        <div class="runs" id="runsA" aria-label="20 runs, all calling AI"></div>
+        <ul><li>Pays for AI on every run</li><li>Can pick a different button tomorrow</li><li>Hard to check what it will do</li></ul>
+      </div>
+      <div class="lane win">
+        <h3>Show Me Once · 20 runs</h3>
+        <div class="runs" id="runsB" aria-label="20 runs: learning run and one repair run call AI, the rest are local"></div>
+        <ul><li>AI on run 1 (learning) and run 14 (Excel moved a button)</li><li>Every other run is free and identical</li><li>You read and approve the script</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="head">
+      <span class="eyebrow">How it works</span>
+      <h2>Five steps from your demo to a robot</h2>
+    </div>
+    <ol class="pipe">
+      <li><span class="tag">You</span><h3>Record</h3><p>Click Record and do the task once. It logs each click, keystroke and the element it landed on.</p></li>
+      <li class="ai"><span class="tag">AI · once</span><h3>Understand</h3><p>A model names each step ("copy the amount") and spots what changes each time, like the invoice number.</p></li>
+      <li><span class="tag">Local</span><h3>Compile</h3><p>The steps become a short script you can read, with loops ("for each unread email").</p></li>
+      <li><span class="tag">Local</span><h3>Run</h3><p>On a schedule or a hotkey, using no AI and no internet.</p></li>
+      <li class="ai"><span class="tag">AI · when needed</span><h3>Repair</h3><p>If a button moves, the AI finds it again, edits the script and asks you to approve the change.</p></li>
+    </ol>
+  </section>
+
+  <section>
+    <div class="head">
+      <span class="eyebrow">How it makes money</span>
+      <h2>Priced for a bookkeeper, not an enterprise</h2>
+    </div>
+    <div class="grid3">
+      <div class="price"><h3>Solo</h3><div class="amt">$19<small> / month</small></div><p>5 robots, one PC. For a freelancer or shop owner.</p></div>
+      <div class="price mid"><h3>Office</h3><div class="amt">$49<small> / month</small></div><p>Unlimited robots, 3 PCs, shared robot library.</p></div>
+      <div class="price"><h3>Done for you</h3><div class="amt">$300<small> one-off</small></div><p>We record and test the first robot with you on a call. This is also how you find early customers.</p></div>
+    </div>
+    <p class="note">These prices are a starting proposal to test with real customers. They aren't based on market data.</p>
+  </section>
+
+  <section>
+    <div class="two">
+      <div>
+        <span class="eyebrow">Risks</span>
+        <h2>What could sink it</h2>
+        <ul class="risks">
+          <li><b>Big tech builds it in</b><span>Microsoft and OpenAI are building general computer-use agents. The way to win is as the dull, reliable tool for repeat work.</span></li>
+          <li><b>Repair is hard</b><span>Recognising "the same button" after an app update is where most of the engineering effort goes.</span></li>
+          <li><b>Trust</b><span>A robot that clicks inside someone's accounting software must never surprise them. Show the script and ask before anything new.</span></li>
+        </ul>
+      </div>
+      <div>
+        <span class="eyebrow">Roadmap</span>
+        <h2>Build it in small steps</h2>
+        <ol class="road">
+          <li class="now"><span class="when">Step 1 · now</span><span>Python script that records clicks and typing in Notepad and plays them back.</span></li>
+          <li><span class="when">Step 2</span><span>Find buttons through the Windows accessibility tree instead of screen positions.</span></li>
+          <li><span class="when">Step 3</span><span>AI labels each step in plain words and spots what changes each time.</span></li>
+          <li><span class="when">Step 4</span><span>Self-repair when a button moves, with an approve screen.</span></li>
+          <li><span class="when">Step 5</span><span>A simple app window, a website and the first 10 paying users.</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="head"><span class="eyebrow">Sources</span><h2>Where the trends come from</h2>
+      <p class="note">Star counts in these roundups don't fully agree with each other, so this page leaves them out. The overall direction is consistent across sources.</p></div>
+    <ul class="sources">
+      <li><a href="https://www.coddykit.com/pages/blog-detail?id=5130021&slug=github-trending-november-2026-from-a-147k-star-spec-driven-toolkit-to-a-2-78-tri" target="_blank" rel="noopener">GitHub Trending Nov 2026: spec-driven toolkit</a></li>
+      <li><a href="https://www.coddykit.com/pages/blog-detail?id=5130015&slug=github-trending-november-2026-from-an-8k-star-rust-desktop-agent-to-a-92k-star-w" target="_blank" rel="noopener">GitHub Trending Nov 2026: desktop agents and scraping</a></li>
+      <li><a href="https://www.coddykit.com/blog/the-state-of-ai-agents-november-2026-what-30-days-and-200-repositories-reveal-ab-5130034" target="_blank" rel="noopener">The State of AI Agents: November 2026</a></li>
+      <li><a href="https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/" target="_blank" rel="noopener">GitHub Octoverse 2026</a></li>
+      <li><a href="https://github.blog/open-source/what-to-expect-for-open-source-in-2026/" target="_blank" rel="noopener">GitHub: what to expect for open source in 2026</a></li>
+      <li><a href="https://gittrend.io/trending/ai-agent" target="_blank" rel="noopener">gittrend.io AI agent rankings</a></li>
+    </ul>
+  </section>
+
+  <footer>Show Me Once is a working name. Nothing here is built yet; step 1 is the first thing to make.</footer>
+</div>
+
+<script>
+(function () {
+  function fill(id, aiRuns) {
+    var box = document.getElementById(id);
+    for (var i = 1; i <= 20; i++) {
+      var d = document.createElement('span');
+      var ai = aiRuns === 'all' || aiRuns.indexOf(i) !== -1;
+      d.className = 'run ' + (ai ? 'ai' : 'local');
+      d.textContent = i;
+      box.appendChild(d);
+    }
+  }
+  fill('runsA', 'all');
+  fill('runsB', [1, 14]);
+
+  var did = document.querySelectorAll('#did li');
+  var script = document.querySelectorAll('#script li');
+  var btn = document.getElementById('replay');
+  var con = document.getElementById('console');
+  var status = document.getElementById('status');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var timer = null;
+
+  function reset() {
+    did.forEach(function (li) { li.className = ''; });
+    script.forEach(function (li) { li.className = ''; });
+  }
+  function play() {
+    clearInterval(timer);
+    reset();
+    con.classList.add('playing');
+    status.textContent = 'Running robot…';
+    var i = 0;
+    var step = function () {
+      if (i > 0) { did[i - 1].className = 'done'; script[i - 1].className = ''; }
+      if (i >= did.length) {
+        clearInterval(timer);
+        con.classList.remove('playing');
+        status.textContent = 'Done · 6 steps · 0 AI calls';
+        return;
+      }
+      did[i].className = 'on';
+      script[i].className = 'on';
+      i++;
+    };
+    step();
+    timer = setInterval(step, reduce ? 150 : 650);
+  }
+  btn.addEventListener('click', play);
+})();
+</script>
